@@ -3,6 +3,21 @@
 var K=window.K;
 function uniq(a){var r=[];a.forEach(function(x){if(x&&r.indexOf(x)<0)r.push(x);});return r;}
 
+/* Lien direct vers un article : adresse du site suivie de #article-identifiant */
+var go1=K.go,first=true;
+K.go=function(v,a){
+  go1(v,a);
+  if(first){
+    first=false;
+    var m=/^#article-(.+)$/.exec(location.hash);
+    if(m&&v==='home')K.go('product',decodeURIComponent(m[1]));
+  }
+};
+window.addEventListener('hashchange',function(){
+  var m=/^#article-(.+)$/.exec(location.hash);
+  if(m&&K.state.products.length)K.go('product',decodeURIComponent(m[1]));
+});
+
 /* ---------- Fiche article ---------- */
 K.views.product=function(app,id){
   var p=K.state.products.filter(function(x){return x.id===id;})[0];
@@ -17,6 +32,7 @@ K.views.product=function(app,id){
          size:sizes.length?(sizes.length===1?sizes[0]:null):'',qty:1,i:0};
   var LB='font-weight:600;margin:12px 0 4px';
 
+  function link(){return location.origin+location.pathname+'#article-'+p.id;}
   function variant(){
     if(S.color===null||S.size===null)return null;
     return vs.filter(function(v){return v.color===S.color&&v.size===S.size;})[0]||null;
@@ -61,8 +77,17 @@ K.views.product=function(app,id){
     h+='<p class="mut" style="'+LB+'">Quantité</p><div class="qty"><button data-act="minus" aria-label="Diminuer la quantité">−</button><b id="qv" role="status" aria-live="polite">'+S.qty+'</b><button data-act="plus" aria-label="Augmenter la quantité">+</button></div>';
     var none=K.stock(p)<1;
     h+='<div style="margin-top:18px"><button class="btn full" data-act="add"'+(none?' disabled':'')+'>'+(none?'Article épuisé':'Ajouter au panier')+'</button></div>';
+    var wl=K.waLink('Bonjour '+(K.cfg.shop_name||'KBZ SHOP')+', cet article m\'intéresse : '+p.name+' ('+K.fmt(price)+')'+(S.color?' - '+S.color:'')+(S.size?' - '+S.size:'')+'\n'+link());
+    h+='<div style="display:flex;gap:10px;margin-top:10px"><a class="btn wa" style="flex:1;text-align:center" target="_blank" rel="noopener" href="'+K.esc(wl)+'">Demander sur WhatsApp<span class="sr"> (s\'ouvre dans WhatsApp)</span></a><button class="btn alt" style="flex:1" data-act="share">Partager</button></div>';
     h+='<p class="mut" style="margin-top:12px">Paiement : Mobile Money ou à la livraison.</p></div></div></div>';
     app.innerHTML=h;
+  }
+  async function share(){
+    var t=p.name+' - '+K.fmt(K.price(p,variant())),u=link();
+    try{
+      if(navigator.share){await navigator.share({title:p.name,text:t,url:u});return;}
+    }catch(x){if(x&&x.name==='AbortError')return;}
+    window.open('https://wa.me/?text='+encodeURIComponent(t+'\n'+u),'_blank','noopener');
   }
   function addCart(){
     if(colors.length&&S.color===null)return K.toast('Choisissez une couleur',1);
@@ -108,6 +133,7 @@ K.views.product=function(app,id){
     var a=b.getAttribute('data-act'),ri=b.getAttribute('data-i'),i=+ri;
     if(a==='zoom'){zoom();return;}
     if(a==='add'){addCart();return;}
+    if(a==='share'){share();return;}
     if(a==='minus'||a==='plus'){
       var v=variant(),mx=v?v.stock:20;
       S.qty=a==='minus'?Math.max(1,S.qty-1):Math.max(1,Math.min(mx,S.qty+1));

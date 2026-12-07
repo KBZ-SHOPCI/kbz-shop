@@ -179,6 +179,7 @@ document.addEventListener('click',function(e){
     if(x.getAttribute('data-fav')===id){x.classList.toggle('on',i<0);x.setAttribute('aria-pressed',i<0);}
   });
   K.toast(i<0?'Ajouté aux favoris':'Retiré des favoris');
+  if(i>=0&&K.state.view==='favs')K.views.favs(K.$('#app'));
 },true);
 
 /* Favoris : icône en haut + page */
@@ -190,13 +191,17 @@ K.renderBn=function(){
   if(c)c.insertAdjacentHTML('beforebegin','<button class="fb'+(K.state.view==='favs'?' on':'')+'" data-go="favs"'+(K.state.view==='favs'?' aria-current="page"':'')+'>'+HT+'<span>Favoris</span></button>');
 };
 var fs2=document.createElement('style');
-fs2.textContent='.bn{grid-template-columns:repeat(4,1fr)}.bn .fb svg{stroke:#d92d3a}.bn .fb.on{color:#2447e5}.bn .fb.on::after{content:"";position:absolute;left:14%;right:14%;bottom:0;height:3px;border-radius:2px;background:#2447e5}.bn .fb.on svg{fill:#d92d3a}';
+fs2.textContent='.bn{grid-template-columns:repeat(4,1fr)}.bn .fb svg{stroke:#d92d3a}.bn .fb.on{color:#2447e5}.bn .fb.on::after{content:"";position:absolute;left:14%;right:14%;bottom:0;height:3px;border-radius:2px;background:#2447e5}.bn .fb.on svg{fill:#d92d3a}.fvh{display:flex;align-items:baseline;justify-content:space-between;margin:18px 0 14px}.fvh h2{margin:0;font-size:22px}.fvh span{color:#64748b;font-size:14px}.fvc a{display:block;color:inherit;text-decoration:none}.fvc h3{margin:10px 12px 2px;font-size:15px;font-weight:600;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.fvc p{margin:0 12px 14px;font-size:15px;font-weight:800;color:#2447e5}.fvc p s{margin-left:6px;font-size:13px;font-weight:500;color:#94a3b8}.fve{text-align:center;padding:64px 20px}.fve i{display:flex;align-items:center;justify-content:center;width:72px;height:72px;margin:0 auto 16px;border-radius:50%;background:#fdecee}.fve i svg{width:32px;height:32px;fill:none;stroke:#d92d3a;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.fve h3{margin:0 0 6px;font-size:18px}.fve p{margin:0 0 20px;color:#64748b}';
 document.head.appendChild(fs2);
 K.views.favs=function(app){
-  var l=fav().map(function(id){return K.state.products.filter(function(x){return x.id===id;})[0];}).filter(Boolean);
-  app.innerHTML='<div class="wrap"><h2>Mes favoris</h2>'+(l.length?'<div class="grid">'+l.map(function(p){
-    return'<div class="card"><a href="#" data-go="product" data-arg="'+esc(p.id)+'"><div class="ph"><img src="'+esc(K.cover(p))+'" alt="'+esc(p.name)+'" loading="lazy"></div><h3>'+esc(p.name)+'</h3><p><b>'+K.fmt(K.price(p))+'</b></p></a></div>';
-  }).join('')+'</div>':'<p class="mut center">Aucun favori pour l\'instant. Touche le cœur d\'un article pour l\'ajouter.</p>')+'</div>';
+  var l=fav().map(function(id){return K.state.products.filter(function(x){return x.id===id;})[0];}).filter(function(p){return p&&p.visible!==false;});
+  var h='<div class="wrap"><div class="fvh"><h2>Mes favoris</h2>'+(l.length?'<span>'+l.length+' article'+(l.length>1?'s':'')+'</span>':'')+'</div>';
+  if(!l.length)h+='<div class="fve"><i>'+HT+'</i><h3>Pas encore de favoris</h3><p>Touche le cœur d\'un article pour le retrouver ici.</p><button class="btn" data-go="home">Découvrir la boutique</button></div>';
+  else h+='<div class="grid">'+l.map(function(p){
+    var out=(p.product_variants||[]).length&&K.stock(p)<1;
+    return'<div class="card fvc"><a href="#" data-go="product" data-arg="'+esc(p.id)+'"><div class="ph"><img src="'+esc(K.cover(p))+'" alt="'+esc(p.name)+'" loading="lazy">'+(out?'<span class="soldout">Épuisé</span>':'')+'</div><h3>'+esc(p.name)+'</h3><p>'+K.fmt(K.price(p))+(p.promo_price!=null?'<s>'+K.fmt(p.base_price)+'</s>':'')+'</p></a></div>';
+  }).join('')+'</div>';
+  app.innerHTML=h+'</div>';
 };
 })();
 // FIN app9.js

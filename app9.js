@@ -183,12 +183,15 @@ document.addEventListener('click',function(e){
 
 /* Favoris : icône en haut + page */
 K.titles.favs='Mes favoris';
-var rh0=K.renderHd;
-K.renderHd=function(){
-  rh0();
-  var r=K.$('.hr');
-  if(r&&!K.$('#hfv'))r.insertAdjacentHTML('afterbegin','<button class="hib" data-go="favs" id="hfv" aria-label="Mes favoris">'+HT+'</button>');
+var rb0=K.renderBn;
+K.renderBn=function(){
+  rb0();
+  var c=K.$('#bn [data-go="cart"]');
+  if(c)c.insertAdjacentHTML('beforebegin','<button class="fb'+(K.state.view==='favs'?' on':'')+'" data-go="favs"'+(K.state.view==='favs'?' aria-current="page"':'')+'>'+HT+'<span>Favoris</span></button>');
 };
+var fs2=document.createElement('style');
+fs2.textContent='.bn{grid-template-columns:repeat(4,1fr)}.bn .fb svg{stroke:#d92d3a}.bn .fb.on{color:#2447e5}.bn .fb.on::after{content:"";position:absolute;left:14%;right:14%;bottom:0;height:3px;border-radius:2px;background:#2447e5}.bn .fb.on svg{fill:#d92d3a}';
+document.head.appendChild(fs2);
 K.views.favs=function(app){
   var l=fav().map(function(id){return K.state.products.filter(function(x){return x.id===id;})[0];}).filter(Boolean);
   app.innerHTML='<div class="wrap"><h2>Mes favoris</h2>'+(l.length?'<div class="grid">'+l.map(function(p){

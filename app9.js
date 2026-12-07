@@ -148,5 +148,52 @@ document.addEventListener('click',function(e){
   e.stopImmediatePropagation();
   history.back();
 },true);
+
+/* Favoris : coeur sur chaque carte */
+var FK='kbz_fav',HT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>';
+var fs=document.createElement('style');
+fs.textContent='.card{position:relative}.fv{position:absolute;top:10px;right:10px;z-index:3;width:38px;height:38px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 2px 8px rgba(15,23,42,.18);display:flex;align-items:center;justify-content:center;cursor:pointer}.fv svg{width:20px;height:20px;fill:none;stroke:#0f172a;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.fv.on svg{fill:#d92d3a;stroke:#d92d3a;animation:fvp .35s}.fv:active{transform:scale(.9)}@keyframes fvp{50%{transform:scale(1.3)}}';
+document.head.appendChild(fs);
+function fav(){try{var a=JSON.parse(localStorage.getItem(FK)||'[]');return Array.isArray(a)?a:[];}catch(e){return[];}}
+function fvb(id){
+  var on=fav().indexOf(id)>=0,p=K.state.products.filter(function(x){return x.id===id;})[0];
+  return'<button class="fv'+(on?' on':'')+'" data-fav="'+esc(id)+'" aria-pressed="'+on+'" aria-label="Favori : '+esc(p?p.name:'')+'">'+HT+'</button>';
+}
+function deco(){
+  K.$$('.card:not([data-f])').forEach(function(c){
+    c.setAttribute('data-f',1);
+    var a=c.querySelector('a[data-arg]');
+    if(a)c.insertAdjacentHTML('beforeend',fvb(a.getAttribute('data-arg')));
+  });
+}
+new MutationObserver(deco).observe(document.getElementById('app'),{childList:true,subtree:true});
+document.addEventListener('click',function(e){
+  var b=e.target.closest('[data-fav]');
+  if(!b)return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  var id=b.getAttribute('data-fav'),a=fav(),i=a.indexOf(id);
+  if(i<0)a.unshift(id);else a.splice(i,1);
+  try{localStorage.setItem(FK,JSON.stringify(a));}catch(x){}
+  K.$$('[data-fav]').forEach(function(x){
+    if(x.getAttribute('data-fav')===id){x.classList.toggle('on',i<0);x.setAttribute('aria-pressed',i<0);}
+  });
+  K.toast(i<0?'Ajouté aux favoris':'Retiré des favoris');
+},true);
+
+/* Favoris : icône en haut + page */
+K.titles.favs='Mes favoris';
+var rh0=K.renderHd;
+K.renderHd=function(){
+  rh0();
+  var r=K.$('.hr');
+  if(r&&!K.$('#hfv'))r.insertAdjacentHTML('afterbegin','<button class="hib" data-go="favs" id="hfv" aria-label="Mes favoris">'+HT+'</button>');
+};
+K.views.favs=function(app){
+  var l=fav().map(function(id){return K.state.products.filter(function(x){return x.id===id;})[0];}).filter(Boolean);
+  app.innerHTML='<div class="wrap"><h2>Mes favoris</h2>'+(l.length?'<div class="grid">'+l.map(function(p){
+    return'<div class="card"><a href="#" data-go="product" data-arg="'+esc(p.id)+'"><div class="ph"><img src="'+esc(K.cover(p))+'" alt="'+esc(p.name)+'" loading="lazy"></div><h3>'+esc(p.name)+'</h3><p><b>'+K.fmt(K.price(p))+'</b></p></a></div>';
+  }).join('')+'</div>':'<p class="mut center">Aucun favori pour l\'instant. Touche le cœur d\'un article pour l\'ajouter.</p>')+'</div>';
+};
 })();
 // FIN app9.js

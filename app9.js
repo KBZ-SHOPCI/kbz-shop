@@ -213,12 +213,12 @@ document.head.appendChild(ist);
 function ishow(){
   if(inst()||ihid()||K.$('.ib')||K.state.view!=='home')return;
   var u=navigator.userAgent,ios=/iphone|ipad|ipod/i.test(u);
-  if(!dp&&!ios&&!/android/i.test(u))return;
+  if(!dp&&!ios)return;
   var b=document.createElement('div');
   b.className='ib';
   b.setAttribute('role','region');
   b.setAttribute('aria-label','Installer l\'application');
-  b.innerHTML='<span>'+(dp?'Installe KBZ SHOP sur ton écran d\'accueil':ios?'Pour installer : touche Partager, puis « Sur l\'écran d\'accueil »':'Pour installer : menu ⋮ de Chrome, puis « Installer l\'application »')+'</span>'+(dp?'<button class="go">Installer</button>':'')+'<button class="x" aria-label="Fermer">×</button>';
+  b.innerHTML='<span>'+(dp?'Installe KBZ SHOP sur ton écran d\'accueil':'Pour installer : touche Partager, puis « Sur l\'écran d\'accueil »')+'</span>'+(dp?'<button class="go">Installer</button>':'')+'<button class="x" aria-label="Fermer">×</button>';
   document.body.appendChild(b);
   b.addEventListener('click',function(e){
     var t=e.target;
@@ -226,7 +226,7 @@ function ishow(){
     else if(t.className==='x'){try{localStorage.setItem(IK,Date.now());}catch(x){}b.remove();}
   });
 }
-window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;});
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;if(document.readyState==='complete'&&performance.now()>8000)ishow();});
 window.addEventListener('appinstalled',function(){var b=K.$('.ib');if(b)b.remove();});
 var gi=K.go;
 K.go=function(v,a){var b=K.$('.ib');if(b&&v!=='home')b.remove();gi(v,a);};

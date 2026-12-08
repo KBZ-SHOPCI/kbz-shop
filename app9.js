@@ -203,5 +203,33 @@ K.views.favs=function(app){
   }).join('')+'</div>';
   app.innerHTML=h+'</div>';
 };
+/* Invitation a installer l'application */
+var IK='kbz_inst',dp=null;
+function inst(){return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;}
+function ihid(){try{return Date.now()-(+localStorage.getItem(IK)||0)<12096e5;}catch(e){return false;}}
+var ist=document.createElement('style');
+ist.textContent='.ib{position:fixed;left:12px;right:12px;bottom:78px;z-index:45;display:flex;align-items:center;gap:10px;padding:10px 10px 10px 14px;border-radius:16px;background:#0f172a;color:#fff;box-shadow:0 8px 24px rgba(15,23,42,.3);font:600 14px/1.3 system-ui}.ib span{flex:1}.ib button{border:0;cursor:pointer;font:700 14px system-ui}.ib .go{padding:9px 14px;border-radius:999px;background:#ffc933;color:#0f172a}.ib .x{width:32px;height:32px;border-radius:50%;background:none;color:#cbd5e1;font-size:18px}';
+document.head.appendChild(ist);
+function ishow(){
+  if(inst()||ihid()||K.$('.ib')||K.state.view!=='home')return;
+  var u=navigator.userAgent,ios=/iphone|ipad|ipod/i.test(u);
+  if(!dp&&!ios&&!/android/i.test(u))return;
+  var b=document.createElement('div');
+  b.className='ib';
+  b.setAttribute('role','region');
+  b.setAttribute('aria-label','Installer l\'application');
+  b.innerHTML='<span>'+(dp?'Installe KBZ SHOP sur ton écran d\'accueil':ios?'Pour installer : touche Partager, puis « Sur l\'écran d\'accueil »':'Pour installer : menu ⋮ de Chrome, puis « Installer l\'application »')+'</span>'+(dp?'<button class="go">Installer</button>':'')+'<button class="x" aria-label="Fermer">×</button>';
+  document.body.appendChild(b);
+  b.addEventListener('click',function(e){
+    var t=e.target;
+    if(t.className==='go'&&dp){dp.prompt();dp.userChoice.then(function(){dp=null;b.remove();});}
+    else if(t.className==='x'){try{localStorage.setItem(IK,Date.now());}catch(x){}b.remove();}
+  });
+}
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;});
+window.addEventListener('appinstalled',function(){var b=K.$('.ib');if(b)b.remove();});
+var gi=K.go;
+K.go=function(v,a){var b=K.$('.ib');if(b&&v!=='home')b.remove();gi(v,a);};
+window.addEventListener('load',function(){setTimeout(ishow,8000);});
 })();
 // FIN app9.js

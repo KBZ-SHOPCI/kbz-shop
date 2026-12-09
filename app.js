@@ -1,4 +1,3 @@
-
 (function(){
 'use strict';
 var C=window.KBZ_CONFIG||{};
@@ -35,7 +34,8 @@ st.textContent=[
 '@media(prefers-reduced-motion:reduce){.lgo *{animation:none!important}}',
 '.hib{position:relative;display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin-left:8px;border:1px solid #e1e6f0;border-radius:50%;background:#f4f6fb;color:#0f172a;cursor:pointer}',
 '.hib.cb{border-color:#2447e5;background:#2447e5;color:#fff}',
-'.hib svg,.bn svg,.ft2s svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}',
+'.hib svg,.bn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}',
+'.ft2s svg{width:24px;height:24px;fill:currentColor;stroke:none}',
 '.bdg{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#ffc933;color:#0f172a;font:800 11px/18px system-ui;text-align:center;font-style:normal}',
 '.bn{position:fixed;left:0;right:0;bottom:0;z-index:50;display:grid;grid-template-columns:repeat(3,1fr);background:#fff;border-top:1px solid #e5e9f2;padding-bottom:env(safe-area-inset-bottom)}',
 '.bn button{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 0 11px;border:0;background:none;font:600 12px system-ui;color:#0f172a;cursor:pointer}',
@@ -216,8 +216,8 @@ var shop=K.esc(SN());
 f.innerHTML='<footer class="ft2">'+
 '<div class="ft2b"><b>'+shop+'</b><span>'+K.esc(K.cfg.slogan||'')+'</span></div>'+
 '<div class="ft2s">'+
-'<a href="'+TT+'" target="_blank" rel="noopener" aria-label="TikTok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4v10.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 4c.4 2.4 2 4 4.5 4.2"/></svg></a>'+
-'<a href="'+WM('j\'ai une question.')+'" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.7 13.6L3 21l4.5-1.2A9 9 0 1 0 12 3z"/><path d="M9 8c0 3 3 6 6 6l1-2-2-1-1 .5c-1-.5-1.7-1.2-2.2-2.2L11 8.5 10 6.5z" fill="#fff" stroke="none"/></svg></a>'+
+'<a href="'+TT+'" target="_blank" rel="noopener" aria-label="TikTok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.6 8.2c-1.6 0-3.1-.5-4.3-1.5v7.1a6.1 6.1 0 1 1-6.1-6.1c.4 0 .8 0 1.2.1v3.2a2.9 2.9 0 1 0 1.7 2.6V3h3.2c.2 2 1.8 3.6 4.3 3.8z"/></svg></a>'+
+'<a href="'+WM('j\'ai une question.')+'" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3.5A11.8 11.8 0 0 0 12.1 0C5.6 0 .3 5.3.3 11.8c0 2.1.6 4.1 1.6 5.9L.2 24l6.5-1.7a11.8 11.8 0 0 0 5.4 1.3h.1c6.5 0 11.8-5.3 11.8-11.8 0-3.1-1.2-6.1-3.5-8.3zM12.1 21.6h-.1a9.8 9.8 0 0 1-5-1.4l-.4-.2-3.9 1 1-3.8-.3-.4a9.7 9.7 0 0 1-1.5-5.1c0-5.4 4.4-9.8 9.8-9.8 2.6 0 5.1 1 6.9 2.9a9.7 9.7 0 0 1 2.9 6.9c0 5.4-4.4 9.8-9.8 9.8zm5.4-7.3c-.3-.2-1.8-.9-2.1-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.3-.5-2.5-1.6-.9-.8-1.6-1.8-1.8-2.1-.2-.3 0-.5.1-.6l.5-.6c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.6-.1-.2-.7-1.7-1-2.3-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.1 1.1-1.1 2.6s1.1 3 1.2 3.2c.2.2 2.2 3.4 5.3 4.7.7.3 1.2.5 1.7.6.7.2 1.3.2 1.8.1.6-.1 1.8-.7 2.1-1.4.3-.7.3-1.3.2-1.4-.1-.1-.3-.2-.6-.4z"/></svg></a>'+
 '</div>'+
 '<a class="ft2w" href="'+WM('je voudrais commander.')+'" target="_blank" rel="noopener">Commander sur WhatsApp</a>'+
 '<p>Livraison à Abidjan · Paiement à la livraison ou Mobile Money</p>'+

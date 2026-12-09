@@ -45,7 +45,6 @@ st.textContent=[
 '.bn .hm.on path+path{fill:#fff;stroke:#fff}',
 '.bn .bdg{top:4px;right:calc(50% - 24px)}',
 'body.hasbn{padding-bottom:68px}',
-
 '.ft2{background:#2447e5;color:#fff;text-align:center;padding:28px 18px 22px;font-size:14px}',
 '.ft2 a{color:#fff}',
 '.ft2b b{display:block;font-size:22px;color:#fff}',
@@ -216,8 +215,8 @@ var shop=K.esc(SN());
 f.innerHTML='<footer class="ft2">'+
 '<div class="ft2b"><b>'+shop+'</b><span>'+K.esc(K.cfg.slogan||'')+'</span></div>'+
 '<div class="ft2s">'+
-'<a href="'+TT+'" target="_blank" rel="noopener" aria-label="TikTok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4v10.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 4c.4 2.4 2 4 4.5 4.2"/></svg></a>'+
-'<a href="'+WM('j\'ai une question.')+'" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.7 13.6L3 21l4.5-1.2A9 9 0 1 0 12 3z"/><path d="M9 8c0 3 3 6 6 6l1-2-2-1-1 .5c-1-.5-1.7-1.2-2.2-2.2L11 8.5 10 6.5z" fill="#fff" stroke="none"/></svg></a>'+
+'<a href="'+TT+'" target="_blank" rel="noopener" aria-label="TikTok"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M19.6 6.7a4.8 4.8 0 0 1-3.8-4.1V2h-3.5v13.8a3 3 0 1 1-2.5-3V9.3a6.5 6.5 0 1 0 6 6.5V8.7a8.3 8.3 0 0 0 4.8 1.5V6.7z"/></svg></a>'+
+'<a href="'+WM('j\\'ai une question.')+'" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M12 2.2a9.7 9.7 0 0 0-8.3 14.7L2.4 22l5.2-1.4A9.7 9.7 0 1 0 12 2.2zm0 17.6a7.8 7.8 0 0 1-4-1.1l-.3-.2-3 .8.8-2.9-.2-.3A7.8 7.8 0 1 1 12 19.8zm4.3-5.8c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1-.2.2-.6.8-.8.9-.1.2-.3.2-.5.1-1.4-.7-2.4-1.3-3.3-2.9-.2-.3.2-.3.7-1.2.1-.2 0-.3 0-.4l-.7-1.7c-.2-.5-.4-.4-.5-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 1.9s.8 2.1.9 2.2c.1.2 1.6 2.5 3.9 3.4 1.5.6 2.1.6 2.8.5.5-.1 1.4-.6 1.6-1.2.2-.6.2-1.1.1-1.2-.1-.1-.2-.2-.4-.3z"/></svg></a>'+
 '</div>'+
 '<a class="ft2w" href="'+WM('je voudrais commander.')+'" target="_blank" rel="noopener">Commander sur WhatsApp</a>'+
 '<p>Livraison à Abidjan · Paiement à la livraison ou Mobile Money</p>'+

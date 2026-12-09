@@ -1,3 +1,4 @@
+
 (function(){
 'use strict';
 var C=window.KBZ_CONFIG||{};
@@ -12,6 +13,7 @@ K.esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){ret
 K.fmt=function(n){return new Intl.NumberFormat('fr-FR').format(n||0)+' FCFA';};
 K.$=function(s,r){return(r||document).querySelector(s);};
 K.$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));};
+
 var st=document.createElement('style');
 st.textContent=[
 '#hd{position:sticky;top:0;z-index:40;background:#fff;border-bottom:1px solid #e5e9f2}',
@@ -43,22 +45,25 @@ st.textContent=[
 '.bn .hm.on path+path{fill:#fff;stroke:#fff}',
 '.bn .bdg{top:4px;right:calc(50% - 24px)}',
 'body.hasbn{padding-bottom:68px}',
-'.ft2{background:#0f172a;color:#e2e8f0;text-align:center;padding:28px 18px 22px;font-size:14px}',
-'.ft2 a{color:#cbd5e1}',
+
+'.ft2{background:#2447e5;color:#fff;text-align:center;padding:28px 18px 22px;font-size:14px}',
+'.ft2 a{color:#fff}',
 '.ft2b b{display:block;font-size:22px;color:#fff}',
 '.ft2b span{display:block;margin-top:4px;color:#ffc933;font-size:13px}',
 '.ft2s{display:flex;gap:14px;justify-content:center;margin:18px 0}',
-'.ft2s a{display:flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;border:1.5px solid #3b4a6b;color:#fff}',
-'.ft2 .ft2w{display:inline-block;background:#15803d;color:#fff;font-weight:700;padding:12px 22px;border-radius:999px;text-decoration:none}',
-'.ft2 p{margin:14px 0 0;color:#94a3b8}',
+'.ft2s a{display:flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;border:1.5px solid rgba(255,255,255,.55);color:#fff}',
+'.ft2 .ft2w{display:inline-block;background:#fff;color:#2447e5;font-weight:700;padding:12px 22px;border-radius:999px;text-decoration:none}',
+'.ft2 p{margin:14px 0 0;color:#eef2ff}',
 '.ft2 ul{list-style:none;display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;margin:16px 0 0;padding:0;font-size:13px}'
 ].join('');
 document.head.appendChild(st);
+
 var live=document.createElement('div');
 live.className='sr';
 live.setAttribute('role','status');
 live.setAttribute('aria-live','polite');
 document.body.appendChild(live);
+
 K.toast=function(m,bad){
 var t=document.createElement('div');
 t.className='toast'+(bad?' bad':'');
@@ -68,22 +73,29 @@ document.body.appendChild(t);
 live.textContent=m;
 setTimeout(function(){t.remove();},bad?4500:2200);
 };
+
 K.PH='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><rect width="400" height="400" fill="#1a1a21"/><text x="200" y="215" font-size="60" text-anchor="middle" fill="#d4a437">KBZ</text></svg>');
+
 K.cart=[];
 try{K.cart=JSON.parse(localStorage.getItem('kbzci_cart')||'[]');if(!Array.isArray(K.cart))K.cart=[];}catch(e){K.cart=[];}
+
 K.saveCart=function(){
 try{localStorage.setItem('kbzci_cart',JSON.stringify(K.cart));}catch(e){}
 K.renderHd();
 };
+
 K.cartCount=function(){return K.cart.reduce(function(a,i){return a+i.qty;},0);};
 K.cartTotal=function(){return K.cart.reduce(function(a,i){return a+i.price*i.qty;},0);};
+
 K.price=function(p,v){
 if(v&&v.price!=null)return v.price;
 return p.promo_price!=null?p.promo_price:p.base_price;
 };
+
 K.stock=function(p){
 return(p.product_variants||[]).reduce(function(a,v){return a+(v.stock||0);},0);
 };
+
 K.images=function(p,color){
 var im=(p.product_images||[]).slice().sort(function(a,b){return a.position-b.position;});
 if(color){
@@ -92,11 +104,14 @@ if(m.length)return m;
 }
 return im;
 };
+
 K.cover=function(p){var im=K.images(p);return im.length?im[0].url:K.PH;};
+
 K.fatal=function(msg){
 var a=K.$('#app');
 if(a)a.innerHTML='<div class="wrap box center" role="alert"><p><b>Oups, le site ne peut pas se charger.</b></p><p class="mut">'+K.esc(msg)+'</p><p><button class="btn s" onclick="location.reload()">Réessayer</button></p></div>';
 };
+
 K.init=function(){
 if(!window.supabase||!C.SUPABASE_URL||!C.SUPABASE_KEY){
 K.fatal('Connexion à la base impossible.');
@@ -105,16 +120,19 @@ return false;
 K.sb=window.supabase.createClient(C.SUPABASE_URL,C.SUPABASE_KEY);
 return true;
 };
+
 K.rpc=async function(name,args){
 var r=await K.sb.rpc(name,args||{});
 if(r.error)throw new Error(r.error.message);
 return r.data;
 };
+
 K.loadSettings=async function(){
 var r=await K.sb.from('settings').select('key,value');
 if(r.error)throw new Error(r.error.message);
 (r.data||[]).forEach(function(x){K.cfg[x.key]=x.value;});
 };
+
 K.loadProducts=async function(){
 var r=await K.sb.from('products')
 .select('*,product_images(*),product_variants(*)')
@@ -122,6 +140,7 @@ var r=await K.sb.from('products')
 if(r.error)throw new Error(r.error.message);
 K.state.products=r.data||[];
 };
+
 K.loadStaff=async function(){
 var s=await K.sb.auth.getSession();
 var session=s.data&&s.data.session;
@@ -133,20 +152,25 @@ var r=await K.sb.from('staff').select('role,display_name,active')
 if(r.data&&r.data.active)K.state.staff=r.data;
 }
 };
+
 K.waLink=function(text){
 return'https://wa.me/'+(K.cfg.whatsapp||'')+'?text='+encodeURIComponent(text);
 };
+
 function ic(p){return'<svg viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>';}
+
 var IC={
 search:ic('<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>'),
 cart:ic('<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>'),
 home:ic('<path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/>'),
 grid:ic('<path d="M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z"/>')
 };
+
 K.renderHd=function(){
 var h=K.$('#hd');
 if(!h)return;
 var n=K.cartCount();
+
 if(!h.firstChild){
 var shop=K.esc(SN()),seen=false;
 try{seen=sessionStorage.getItem('kbz_h')==='1';sessionStorage.setItem('kbz_h','1');}catch(e){}
@@ -154,12 +178,14 @@ h.innerHTML='<header class="hd2"><div class="wrap in"><button class="lgo'+(seen?
 '<div class="hr"><button class="hib" data-search="1" aria-label="Rechercher un article">'+IC.search+'</button>'+
 '<button class="hib cb" data-go="cart" id="hcart">'+IC.cart+'<i class="bdg" id="hbdg" aria-hidden="true"></i></button></div></div></header>';
 }
+
 K.$('#hcart').setAttribute('aria-label','Panier, '+n+' article'+(n>1?'s':''));
 var d=K.$('#hbdg');
 d.textContent=n;
 d.style.display=n?'':'none';
 K.renderBn();
 };
+
 K.renderBn=function(){
 var b=K.$('#bn');
 if(!b){
@@ -171,18 +197,22 @@ document.body.appendChild(b);
 var v=K.state.view,n=K.cartCount(),show=v!=='admin'&&v!=='checkout';
 b.style.display=show?'':'none';
 document.body.classList.toggle('hasbn',show);
+
 function it(go,i,lb,on,x){
 var c=(on?'on':'')+(go==='home'?' hm':'');
 return'<button data-go="'+go+'"'+(c?' class="'+c+'"':'')+(on?' aria-current="page"':'')+'>'+i+'<span>'+lb+'</span>'+(x||'')+'</button>';
 }
+
 b.innerHTML=it('home',IC.home,'Accueil',v==='home'||v==='shop')+
 it('cats',IC.grid,'Catégories',v==='cats'||v==='cat')+
 it('cart',IC.cart,'Panier',v==='cart'||v==='checkout',n?'<i class="bdg" aria-hidden="true">'+n+'</i>':'');
 };
+
 K.renderFt=function(){
 var f=K.$('#ft');
 if(!f)return;
 var shop=K.esc(SN());
+
 f.innerHTML='<footer class="ft2">'+
 '<div class="ft2b"><b>'+shop+'</b><span>'+K.esc(K.cfg.slogan||'')+'</span></div>'+
 '<div class="ft2s">'+
@@ -201,6 +231,7 @@ f.innerHTML='<footer class="ft2">'+
 '<p>'+K.esc(K.cfg.phone||'')+(K.cfg.email?' · '+K.esc(K.cfg.email):'')+'</p>'+
 '<p>© 2026 '+shop+' — '+K.esc(K.cfg.address||'')+'</p></footer>';
 };
+
 K.go=function(v,a){
 K.state.view=v;
 K.state.arg=a;
@@ -216,6 +247,7 @@ window.scrollTo(0,0);
 app.setAttribute('tabindex','-1');
 try{app.focus({preventScroll:true});}catch(x){}
 };
+
 document.addEventListener('click',function(e){
 var r=e.target.closest('[data-search]');
 if(r){
@@ -227,6 +259,7 @@ return;
 var t=e.target.closest('[data-go]');
 if(t){e.preventDefault();K.go(t.getAttribute('data-go'),t.getAttribute('data-arg'));}
 });
+
 K.boot=async function(){
 var app=K.$('#app');
 if(!app)return;
@@ -245,6 +278,7 @@ K.renderFt();
 K.go(location.hash===SECRET?'admin':'home');
 window.addEventListener('hashchange',function(){if(location.hash===SECRET)K.go('admin');});
 };
+
 window.addEventListener('load',K.boot);
 })();
 // FIN app.js

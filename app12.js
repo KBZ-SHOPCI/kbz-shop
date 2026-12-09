@@ -5,7 +5,7 @@ if(!K||!K.views)return;
 var esc=K.esc,RV={},sending=false,t0=0;
 var st=document.createElement('style');
 st.textContent=[
-'.rv{padding:28px 0 8px}',
+'.rv{padding-top:28px;padding-bottom:8px}',
 '.rv h2{margin:0 0 12px;font-size:22px}',
 '.rvh{display:flex;align-items:center;gap:12px;margin-bottom:12px}',
 '.rvn{font-size:34px;font-weight:800;line-height:1;color:#0b0f1a}',

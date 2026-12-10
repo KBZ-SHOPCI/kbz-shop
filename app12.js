@@ -26,7 +26,10 @@ st.textContent=[
 '.rvm,.rvo,.rvca{padding:11px 18px;border:1px solid #2447e5;border-radius:999px;background:#fff;color:#2447e5;font:700 14px system-ui;cursor:pointer}',
 '.rvm{display:block;margin:16px auto 2px}',
 '.rvo{margin-top:14px;background:#2447e5;color:#fff;box-shadow:0 4px 12px rgba(36,71,229,.18)}',
-'.rvm:focus-visible,.rvo:focus-visible,.rvca:focus-visible,.rvsb:focus-visible,.rvk:focus-visible{outline:3px solid #ffc933;outline-offset:3px}',
+'.rvm:focus-visible,.rvo:focus-visible,.rvca:focus-visible,.rvsb:focus-visible,.rvk:focus-visible,.rvfilter:focus-visible{outline:3px solid #ffc933;outline-offset:3px}',
+'.rvfilters{display:flex;gap:7px;flex-wrap:wrap;margin:16px 0}',
+'.rvfilter{padding:8px 13px;border:1px solid #dbe2f0;border-radius:999px;background:#fff;color:#475569;font:700 13px system-ui;cursor:pointer}',
+'.rvfilter.active{background:#2447e5;border-color:#2447e5;color:#fff}',
 '#rvf{margin-top:8px}',
 '.rvf{margin-top:16px;padding:18px;border:1px solid #e3e7f0;border-radius:18px;background:#f8faff}',
 '.rvf h3{margin:0 0 12px;font-size:18px;font-weight:800;color:#0f172a}',
@@ -85,7 +88,7 @@ async function load(id){
   return RV[id];
 }
 
-function paint(s,rows,n){
+function paint(s,rows,expanded,filter){
   var b=s.querySelector('#rvb');
   if(!b)return;
 
@@ -106,19 +109,64 @@ function paint(s,rows,n){
     '<div class="rvc">'+rows.length+' avis client'+(rows.length>1?'s':'')+'</div>'+
     '</div></div>';
 
-  h+=rows.slice(0,n).map(function(r){
-    return'<article class="rvi">'+
-      '<div class="rvt">'+
-      '<b>'+esc(r.name||'Client')+'</b>'+
-      '<time datetime="'+esc(r.created_at)+'">'+dt(r.created_at)+'</time>'+
-      '</div>'+
-      stars(Math.max(0,Math.min(5,+r.rating||0)))+
-      '<p>'+esc(r.comment)+'</p>'+
-      '</article>';
-  }).join('');
+  if(expanded){
 
-  if(rows.length>n){
-    h+='<button class="rvm" data-rvmore="'+n+'">Voir plus d\'avis</button>';
+    var counts={};
+
+    for(var i=1;i<=5;i++){
+      counts[i]=rows.filter(function(r){
+        return +r.rating===i;
+      }).length;
+    }
+
+    h+='<div class="rvfilters" role="group" aria-label="Filtrer les avis">';
+
+    var filters=[
+      {value:'all',label:'Tous',count:rows.length},
+      {value:'5',label:'5',count:counts[5]},
+      {value:'4',label:'4',count:counts[4]},
+      {value:'3',label:'3',count:counts[3]},
+      {value:'2',label:'2',count:counts[2]},
+      {value:'1',label:'1',count:counts[1]}
+    ];
+
+    filters.forEach(function(f){
+      var active=String(filter||'all')===f.value;
+
+      h+='<button type="button" class="rvfilter'+
+        (active?' active':'')+
+        '" data-rvfilter="'+f.value+
+        '" aria-pressed="'+(active?'true':'false')+'">'+
+        f.label+' ('+f.count+')</button>';
+    });
+
+    h+='</div>';
+  }
+
+  var shown=expanded&&filter&&filter!=='all'
+    ?rows.filter(function(r){
+        return +r.rating===+filter;
+      })
+    :rows;
+
+  if(!shown.length){
+    h+='<p class="rve">Aucun avis pour cette note.</p>';
+  }else{
+
+    h+=shown.slice(0,expanded?shown.length:5).map(function(r){
+      return'<article class="rvi">'+
+        '<div class="rvt">'+
+        '<b>'+esc(r.name||'Client')+'</b>'+
+        '<time datetime="'+esc(r.created_at)+'">'+dt(r.created_at)+'</time>'+
+        '</div>'+
+        stars(Math.max(0,Math.min(5,+r.rating||0)))+
+        '<p>'+esc(r.comment)+'</p>'+
+        '</article>';
+    }).join('');
+  }
+
+  if(!expanded&&rows.length>5){
+    h+='<button type="button" class="rvm" data-rvmore="1">Voir plus</button>';
   }
 
   b.innerHTML=h;
@@ -161,7 +209,7 @@ function mount(){
 
   load(id).then(function(rows){
     if(document.getElementById('rv')===s&&K.state.arg===id){
-      paint(s,rows,10);
+      paint(s,rows,false,'all');
     }
   }).catch(function(){
     var b=s.querySelector('#rvb');
@@ -225,12 +273,16 @@ document.addEventListener('click',function(e){
   var s=document.getElementById('rv');
   if(!s)return;
 
-  var t=e.target.closest('[data-rvmore],[data-rvopen],[data-rvcancel],[data-k]');
+  var t=e.target.closest('[data-rvmore],[data-rvfilter],[data-rvopen],[data-rvcancel],[data-k]');
   if(!t)return;
 
   if(t.hasAttribute('data-rvmore')){
     var rows=RV[s.getAttribute('data-pid')];
-    if(rows)paint(s,rows,(+t.getAttribute('data-rvmore')||10)+10);
+    if(rows)paint(s,rows,true,'all');
+
+  }else if(t.hasAttribute('data-rvfilter')){
+    var rows=RV[s.getAttribute('data-pid')];
+    if(rows)paint(s,rows,true,t.getAttribute('data-rvfilter'));
 
   }else if(t.hasAttribute('data-rvopen')){
     form(s);

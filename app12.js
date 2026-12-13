@@ -1,3 +1,4 @@
+
 (function(){
 'use strict';
 
@@ -337,8 +338,8 @@ document.addEventListener('submit',async function(e){
     return;
   }
 
-  if(cm.length<10||cm.length>600){
-    err('Votre commentaire doit faire entre 10 et 600 caractères.');
+  if(cm.length<4||cm.length>600){
+    err('Votre commentaire doit faire entre 4 et 600 caractères.');
     return;
   }
 

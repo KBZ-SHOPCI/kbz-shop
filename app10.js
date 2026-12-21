@@ -17,6 +17,12 @@ function coll(el){
   S.title=$('#bt',el).value.trim();S.text=$('#bx',el).value.trim();
   S.btn=$('#bb',el).value.trim();S.link=$('#bl',el).value.trim()||'#cat';
   K.$$('[data-k]',el).forEach(function(c){var p=S.ph[+c.getAttribute('data-k')];if(p)p.k=c.checked?1:0;});
+  K.$$('[data-pr]',el).forEach(function(c){var p=S.ph[+c.getAttribute('data-pr')];if(p){if(c.value)p.i=c.value;else delete p.i;}});
+}
+function popts(id){
+  return'<option value="">Aucun produit lié</option>'+K.state.products.filter(function(p){return p.visible;}).map(function(p){
+    return'<option value="'+esc(p.id)+'"'+(p.id===id?' selected':'')+'>'+esc(p.name)+'</option>';
+  }).join('');
 }
 async function save(){
   var rows=[['banner_on',S.on?'1':'0'],['banner_auto',S.auto?'1':'0'],['banner_title',S.title],['banner_text',S.text],
@@ -64,7 +70,7 @@ async function del(u){
 }
 var CK='background:repeating-conic-gradient(#e5e9f2 0 25%,#fff 0 50%) 50%/14px 14px';
 function draw(el){
-  var h='<div class="box"><h3 style="font-size:18px;margin-bottom:6px">Bannière de l\'accueil</h3><p class="mut">Les photos défilent seules toutes les 5 secondes, dans l\'arche bleue, à droite du texte. Chaque changement est enregistré tout de suite.</p>'+
+  var h='<div class="box"><h3 style="font-size:18px;margin-bottom:6px">Bannière de l\'accueil</h3><p class="mut">Les photos défilent seules toutes les 5 secondes, à droite du texte. Pour chaque photo, choisis le produit lié : toucher la photo ouvre sa fiche. Chaque changement est enregistré tout de suite.</p>'+
     '<div class="line"><div class="t"><b>Afficher la bannière</b></div><input type="checkbox" id="bo"'+(S.on?' checked':'')+' style="width:22px;height:22px"></div>'+
     '<div class="line"><div class="t"><b>Défilement automatique</b></div><input type="checkbox" id="bu"'+(S.auto?' checked':'')+' style="width:22px;height:22px"></div></div>'+
     '<div class="box"><h3 style="font-size:18px;margin-bottom:6px">Textes</h3>'+
@@ -77,7 +83,8 @@ function draw(el){
     (S.ph.length?'':'<p class="mut">Aucune photo envoyée : la bannière montre pour l\'instant des photos de tes articles.</p>')+
     S.ph.map(function(p,i){
       return'<div class="line" style="flex-wrap:wrap;gap:8px"><div style="width:72px;height:72px;border-radius:12px;overflow:hidden;flex:none;'+CK+'"><img src="'+esc(p.u)+'" alt="Photo '+(i+1)+'" style="width:100%;height:100%;object-fit:contain"></div>'+
-        '<div class="t"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-k="'+i+'"'+(p.k?' checked':'')+' style="width:20px;height:20px"> Détourée (sans fond)</label></div>'+
+        '<div class="t"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-k="'+i+'"'+(p.k?' checked':'')+' style="width:20px;height:20px"> Détourée (sans fond)</label>'+
+        '<select data-pr="'+i+'" aria-label="Produit lié à la photo '+(i+1)+'" style="margin-top:6px;padding:9px">'+popts(p.i)+'</select></div>'+
         '<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn alt s" data-up="'+i+'" aria-label="Monter la photo '+(i+1)+'"'+(i?'':' disabled')+'>↑</button><button class="btn alt s" data-dn="'+i+'" aria-label="Descendre la photo '+(i+1)+'"'+(i<S.ph.length-1?'':' disabled')+'>↓</button><button class="btn alt s" data-rp="'+i+'">Remplacer</button><button class="btn bad s" data-rm="'+i+'">Supprimer</button></div></div>';
     }).join('')+
     (S.ph.length<MAX?'<button class="btn full" style="margin-top:12px" id="ba">Ajouter des photos</button>':'<p class="mut">Maximum atteint : supprime une photo pour en ajouter.</p>')+
@@ -134,12 +141,13 @@ function draw(el){
       if(t.id==='fr'){
         if(rep<0||!t.files[0])return;
         K.toast('Envoi en cours…');
-        var c2=await comp(t.files[0]),old=S.ph[rep].u;
+        var c2=await comp(t.files[0]),o2=S.ph[rep],old=o2.u;
         S.ph[rep]={u:await up(c2.b),k:c2.t?1:0};
+        if(o2.i)S.ph[rep].i=o2.i;
         await save();await del(old);draw(el);K.toast('Photo remplacée ✓');
         return;
       }
-      if(t.id==='bo'||t.id==='bu'||t.getAttribute('data-k')!=null){await save();K.toast('Enregistré ✓');}
+      if(t.id==='bo'||t.id==='bu'||t.getAttribute('data-k')!=null||t.getAttribute('data-pr')!=null){await save();K.toast('Enregistré ✓');}
     })();
   };
 }

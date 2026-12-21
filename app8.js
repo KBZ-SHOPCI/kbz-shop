@@ -20,12 +20,12 @@ st.textContent=
 '.sbar{position:relative;margin:12px 0 10px}'+
 '.sbar input{width:100%;padding:13px 16px 13px 46px;border:1px solid #e1e6f0;border-radius:999px;background:#f4f6fb;font-size:16px;color:#0f172a}'+
 '.sbar svg{position:absolute;left:16px;top:50%;margin-top:-10px;width:20px;height:20px;fill:none;stroke:#5b6478;stroke-width:2;stroke-linecap:round;pointer-events:none}'+
-'.cr{display:flex;gap:14px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:14px 2px 4px}'+
-'.cr::-webkit-scrollbar{display:none}'+
-'.ci{flex:0 0 76px;text-align:center;font-size:12.5px;font-weight:700;color:#0f172a;line-height:1.2}'+
-'.ci span{display:block;width:76px;height:76px;margin-bottom:7px;border-radius:22px;overflow:hidden;background:#eef2ff;box-shadow:0 4px 12px rgba(36,71,229,.12)}'+
-'.ci img{width:100%;height:100%;object-fit:cover}'+
-'.ci:active span{transform:scale(.94)}'+
+'.ktr{position:static;display:flex;gap:14px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:14px 2px 4px;margin:0;background:none;border:0;box-shadow:none;border-radius:0;width:auto;height:auto}'+
+'.ktr::-webkit-scrollbar{display:none}'+
+'.kti{position:static;flex:0 0 76px;width:76px;padding:0;margin:0;border:0;background:none;box-shadow:none;border-radius:0;text-align:center;font-size:12.5px;font-weight:700;color:#0f172a;line-height:1.2;cursor:pointer}'+
+'.kti span{display:block;width:76px;height:76px;margin-bottom:7px;border-radius:22px;overflow:hidden;background:#eef2ff;box-shadow:0 4px 12px rgba(36,71,229,.12)}'+
+'.kti img{width:100%;height:100%;object-fit:cover}'+
+'.kti:active span{transform:scale(.94)}'+
 '.ctiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}'+
 '.ctile{border:0;padding:0;border-radius:14px;overflow:hidden;background:rgba(127,127,127,.14);text-align:center;cursor:pointer;color:inherit}'+
 '.ctile img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block}'+
@@ -93,11 +93,11 @@ K.views.home=function(app){
   var g=groups();
   var cr=g.names.filter(function(c){return g.by[c].length;}).map(function(c){
     var n=esc(c);
-    return'<button class="ci" data-go="cat" data-arg="'+n+'"><span><img loading="lazy" src="'+esc(K.cover(g.by[c][0]))+'" alt=""></span>'+n+'</button>';
+    return'<button class="kti" data-go="cat" data-arg="'+n+'"><span><img loading="lazy" src="'+esc(K.cover(g.by[c][0]))+'" alt=""></span>'+n+'</button>';
   }).join('');
   var h='<div class="wrap">'+sb('q','Rechercher un article','Rechercher un article...')+'</div><p class="sr" id="rs" role="status"></p>'+
     '<section class="hero2" id="hero"><div class="wrap"><h1>L\'élégance urbaine à Abidjan</h1><p class="hp">Maillots, vêtements, chaussures et accessoires tendance. Commandez en quelques clics, on vous livre.</p><button class="b1" data-scroll="cat">Découvrir la boutique</button></div></section>'+
-    '<div class="wrap" id="crw"><nav class="cr" aria-label="Catégories">'+cr+'</nav></div>'+
+    '<div class="wrap" id="crw"><nav class="ktr" aria-label="Catégories">'+cr+'</nav></div>'+
     '<section class="sec" id="cat"><div class="wrap"><div id="rows">';
   g.names.forEach(function(c){
     var l=g.by[c],n=esc(c);

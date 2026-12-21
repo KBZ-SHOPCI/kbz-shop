@@ -2,6 +2,7 @@
 'use strict';
 var K=window.K;
 function uniq(a){var r=[];a.forEach(function(x){if(x&&r.indexOf(x)<0)r.push(x);});return r;}
+function nv(x){return x==null?'':x;}
 
 /* Style de la fiche produit (préfixe kp-, n'affecte pas le reste) */
 if(!document.getElementById('kp-css')){
@@ -11,20 +12,20 @@ st.textContent=
 '.kp button{font-family:inherit}'+
 '.kp-back{display:flex;align-items:center;gap:10px;margin:14px 0;background:none;border:0;font-size:15px;font-weight:600;color:#0b1437;cursor:pointer;padding:0}'+
 '.kp-back svg{width:18px;height:18px}'+
-'.kp-g{position:relative;border-radius:22px;background:linear-gradient(135deg,#e9f0ff,#f8faff);box-shadow:0 6px 18px rgba(36,71,229,.10);overflow:hidden}'+
+'.kp-g{position:relative;border-radius:18px;overflow:hidden;background:#f1f3f8}'+
 '.kp-g .fv{top:14px;right:14px;width:52px;height:52px;box-shadow:0 2px 8px rgba(0,0,0,.15)}'+
 '.kp-g .fv svg{width:26px;height:26px}'+
-'.kp-big{display:block;width:100%;aspect-ratio:4/3;padding:0;border:0;background:none;cursor:zoom-in}'+
-'.kp-big img{width:100%;height:100%;object-fit:contain;display:block}'+
+'.kp-big{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}'+
+'.kp-big img{display:block;width:100%;height:auto}'+
 '.kp-bd{position:absolute;top:14px;left:14px;background:#ffc933;color:#0b1437;font-size:14px;font-weight:700;padding:8px 16px;border-radius:999px;z-index:2}'+
 '.kp-ar{position:absolute;top:50%;margin-top:-22px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:#fff;border:0;border-radius:50%;box-shadow:0 2px 8px rgba(0,0,0,.15);cursor:pointer;z-index:2;color:#0b1437}'+
 '.kp-ar svg{width:20px;height:20px}'+
 '.kp-pv{left:12px}.kp-nx{right:12px}'+
 '.kp-ct{position:absolute;right:14px;bottom:14px;background:rgba(255,255,255,.92);color:#0b1437;font-size:14px;font-weight:600;padding:8px 16px;border-radius:999px;z-index:2}'+
 '.kp-th{display:flex;gap:10px;margin:12px 0 4px;overflow-x:auto;padding:2px}'+
-'.kp-th button{flex:none;width:70px;height:70px;padding:4px;border-radius:14px;background:linear-gradient(135deg,#e9f0ff,#f8faff);border:2px solid transparent;cursor:pointer}'+
+'.kp-th button{flex:none;width:70px;height:70px;padding:0;border-radius:12px;overflow:hidden;background:#f4f6fa;border:2px solid #e8ecf6;cursor:pointer}'+
 '.kp-th button.on{border-color:#2447e5}'+
-'.kp-th img{width:100%;height:100%;object-fit:contain;border-radius:10px;display:block}'+
+'.kp-th img{width:100%;height:100%;object-fit:contain;display:block}'+
 '.kp-cat{color:#2447e5;font-size:14px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;margin-top:14px}'+
 '.kp-nm{font-size:26px;line-height:1.2;margin:6px 0;color:#0b1437;font-weight:800}'+
 '.kp-pr{font-size:28px;font-weight:800;color:#2447e5}'+
@@ -93,17 +94,18 @@ K.views.product=function(app,id){
   var vs=p.product_variants||[];
   var colors=uniq(vs.map(function(v){return v.color;}));
   var sizes=uniq(vs.map(function(v){return v.size;}));
+  /* null = choix obligatoire ; '' = pas de couleur/taille sur ce produit */
   var S={color:colors.length?(colors.length===1?colors[0]:null):'',
          size:sizes.length?(sizes.length===1?sizes[0]:null):'',qty:1,i:0};
 
   function link(){return location.origin+location.pathname+'#article-'+p.id;}
   function variant(){
     if(S.color===null||S.size===null)return null;
-    return vs.filter(function(v){return v.color===S.color&&v.size===S.size;})[0]||null;
+    return vs.filter(function(v){return nv(v.color)===nv(S.color)&&nv(v.size)===nv(S.size);})[0]||null;
   }
   function avail(c,s){
     return vs.some(function(v){
-      return(c===null||v.color===c)&&(s===null||v.size===s)&&v.stock>0;
+      return(c===null||nv(v.color)===nv(c))&&(s===null||nv(v.size)===nv(s))&&v.stock>0;
     });
   }
   function isNew(){
@@ -116,6 +118,7 @@ K.views.product=function(app,id){
     if(S.i>=imgs.length)S.i=0;
     var main=imgs.length?imgs[S.i].url:K.PH;
     var v=variant();
+    if(v&&S.qty>v.stock)S.qty=Math.max(1,v.stock);
     var price=K.price(p,v);
     var nm=K.esc(p.name);
     var old=(!v&&p.promo_price!=null&&p.promo_price<p.base_price)?'<span class="old">'+K.fmt(p.base_price)+'</span>':'';

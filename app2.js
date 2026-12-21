@@ -1,3 +1,4 @@
+
 (function(){
 'use strict';
 var K=window.K;
@@ -30,7 +31,10 @@ st.textContent=
 '.kp-nm{font-size:26px;line-height:1.2;margin:6px 0;color:#0b1437;font-weight:800}'+
 '.kp-pr{font-size:28px;font-weight:800;color:#2447e5}'+
 '.kp-pr .old{font-size:16px;font-weight:500;color:#8a93a8;text-decoration:line-through;margin-left:10px}'+
-'.kp-ds{margin:12px 0;font-size:16px;line-height:1.6;color:#5b657d;white-space:pre-line}'+
+'.kp-ds{margin:12px 0;font-size:16px;line-height:1.6;color:#5b657d;white-space:pre-line;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}'+
+'.kp-ds.kp-expanded{display:block;-webkit-line-clamp:unset;overflow:visible}'+
+'.kp-more{display:inline-block;margin:-5px 0 12px;padding:5px 0;border:0;background:#fff;color:#1d4ed8;font-size:14px;font-weight:700;cursor:pointer}'+
+'.kp-more[hidden]{display:none}'+
 '.kp-lb{font-weight:700;margin:14px 0 6px;color:#0b1437}'+
 '.kp-st{display:flex;align-items:center;gap:10px;margin:12px 0;font-weight:700;color:#1a8f1a}'+
 '.kp-st i{width:16px;height:16px;border-radius:50%;background:#2ecc2e;display:inline-block}'+
@@ -113,6 +117,19 @@ K.views.product=function(app,id){
     var t=new Date(p.created_at).getTime();
     return !isNaN(t)&&(Date.now()-t)<30*864e5;
   }
+
+  /* Détection automatique : description de plus de 4 lignes */
+  function checkDescription(){
+    var ds=app.querySelector('.kp-ds');
+    var more=app.querySelector('.kp-more');
+    if(!ds||!more)return;
+
+    requestAnimationFrame(function(){
+      if(!ds.isConnected)return;
+      more.hidden=ds.scrollHeight<=ds.clientHeight+1;
+    });
+  }
+
   function render(){
     var imgs=K.images(p,S.color||null);
     if(S.i>=imgs.length)S.i=0;
@@ -140,7 +157,7 @@ K.views.product=function(app,id){
     }
     h+='</div><div><div class="kp-cat">'+K.esc(p.category)+'</div><h1 class="kp-nm">'+nm+'</h1>';
     h+='<div class="kp-pr">'+K.fmt(price)+old+'</div>';
-    h+='<p class="kp-ds">'+K.esc(p.description)+'</p>';
+    h+='<p class="kp-ds">'+K.esc(p.description)+'</p><button type="button" class="kp-more" data-act="description" aria-expanded="false" hidden>Voir plus</button>';
     if(colors.length){
       h+='<p class="kp-lb" id="lcol">Couleur'+(S.color?' : <b>'+K.esc(S.color)+'</b>':'')+'</p><div class="opts" role="group" aria-labelledby="lcol">'+colors.map(function(c,i){
         var off=!avail(c,S.size);
@@ -162,7 +179,10 @@ K.views.product=function(app,id){
     h+='<div class="kp-r2"><a class="kp-wa" target="_blank" rel="noopener" href="'+K.esc(wl)+'">'+IC.wa+'<span>Commander sur WhatsApp<span class="sr"> (s\'ouvre dans WhatsApp)</span></span></a><button class="kp-sh" data-act="share">'+IC.share+'<span>Partager</span></button></div>';
     h+='<p class="kp-pay">'+IC.truck+'<span>Paiement : Mobile Money ou à la livraison</span></p></div></div></div>';
     app.innerHTML=h;
+
+    checkDescription();
   }
+
   async function share(){
     var t=p.name+' - '+K.fmt(K.price(p,variant())),u=link();
     try{
@@ -215,6 +235,17 @@ K.views.product=function(app,id){
     if(a==='zoom'){zoom();return;}
     if(a==='add'){addCart();return;}
     if(a==='share'){share();return;}
+
+    /* Ouvrir ou refermer uniquement la description */
+    if(a==='description'){
+      var ds=app.querySelector('.kp-ds');
+      if(!ds)return;
+      var expanded=ds.classList.toggle('kp-expanded');
+      b.textContent=expanded?'Voir moins':'Voir plus';
+      b.setAttribute('aria-expanded',String(expanded));
+      return;
+    }
+
     if(a==='minus'||a==='plus'){
       var v=variant(),mx=v?v.stock:20;
       S.qty=a==='minus'?Math.max(1,S.qty-1):Math.max(1,Math.min(mx,S.qty+1));

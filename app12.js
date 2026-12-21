@@ -394,7 +394,7 @@ document.addEventListener('submit',async function(e){
     var f=s.querySelector('#rvf');
 
     if(f){
-      f.innerHTML='<p class="rvok" role="status" tabindex="-1" id="rvok">Merci, votre avis sera affiché après validation.</p>';
+      f.innerHTML='<p class="rvok" role="status" tabindex="-1" id="rvok"><strong>Merci pour votre avis !</strong><br>Votre commentaire a bien été reçu. Il sera publié prochainement.</p>';
       f.querySelector('#rvok').focus();
     }
 

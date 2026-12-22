@@ -20,7 +20,7 @@ st.textContent=
 '.sbar{position:relative;margin:12px 0 10px}'+
 '.sbar input{width:100%;padding:13px 16px 13px 46px;border:1px solid #e1e6f0;border-radius:999px;background:#f4f6fb;font-size:16px;color:#0f172a}'+
 '.sbar svg{position:absolute;left:16px;top:50%;margin-top:-10px;width:20px;height:20px;fill:none;stroke:#5b6478;stroke-width:2;stroke-linecap:round;pointer-events:none}'+
-'.ktr{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:10px 1px 14px}'+
+'.ktr{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:18px 1px 14px}'+
 '.ktr::-webkit-scrollbar{display:none}'+
 '.kti{flex:0 0 calc((100% - 28px)/4.2);min-width:0;max-width:150px;padding:4px 0 9px;border:1px solid #e6eaf5;border-radius:16px;background:#fff;box-shadow:0 5px 12px rgba(36,71,229,.12);text-align:center;font-size:11px;font-weight:800;color:#0b0f1a;line-height:1.2;cursor:pointer}'+
 '.kti img{display:block;width:calc(100% - 8px);height:auto;aspect-ratio:1/1;margin:0 auto 5px;border-radius:12px;object-fit:contain}'+

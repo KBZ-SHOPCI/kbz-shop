@@ -45,9 +45,9 @@ t+='- '+i.name+(i.color||i.size?' ('+[i.color,i.size].filter(Boolean).join(' / '
 });
 if(o.total){
 t+='\n💰 *Total avec livraison : '+K.fmt(o.total)+'*';
-if(o.pay==='mobile_money')t+='\nPaiement complet par Mobile Money, rien à payer à la livraison.';
-else if(o.dep>0)t+='\nDépôt de confirmation : '+K.fmt(o.dep)+'\nReste à payer à la livraison : '+K.fmt(o.total-o.dep);
-else t+='\nÀ payer à la livraison.';
+if(o.pay==='mobile_money')t+='\nPaiement complet par Mobile Money (livraison comprise), rien à payer à la livraison.';
+else if(o.dep>0)t+='\nDépôt de confirmation : '+K.fmt(o.dep)+'\nReste à payer au livreur (livraison comprise) : '+K.fmt(o.total-o.dep);
+else t+='\nÀ payer au livreur (livraison comprise).';
 }
 return t.replace(/&amp;/g,'&');
 }
@@ -75,7 +75,7 @@ K.cart.forEach(function(i,n){
 var nm=K.esc(i.name);
 h+='<div class="line"><img src="'+K.esc(i.image)+'" alt=""><div class="t"><b>'+nm+'</b><div class="mut">'+K.esc([i.color,i.size].filter(Boolean).join(' / '))+'</div><div class="price">'+K.fmt(i.price*i.qty)+'</div><div class="qty" style="margin-top:6px"><button data-a="m" data-n="'+n+'" aria-label="Diminuer la quantité : '+nm+'">−</button><span class="sr">Quantité :</span><b>'+i.qty+'</b><button data-a="p" data-n="'+n+'" aria-label="Augmenter la quantité : '+nm+'">+</button><button data-a="d" data-n="'+n+'" aria-label="Retirer du panier : '+nm+'" style="margin-left:auto;min-width:40px;min-height:40px">'+TR+'</button></div></div></div>';
 });
-h+='</div><div class="cd"><h3>'+ic('<path d="M10 17h4V5H2v12h3"/><path d="M14 8h4l4 4v5h-3"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>',20,'currentColor')+' Livraison</h3><p class="mut" style="margin:0">Frais habituels : '+K.fmt(t.fee)+'. Non inclus dans le paiement : la livraison se paye directement au livreur. Le montant exact est confirmé sur WhatsApp selon votre adresse.</p></div><p class="sr" id="cl" role="status"></p>'+bar('<button class="go" data-go="checkout">Commander</button>')+'</div>';
+h+='</div><div class="cd"><h3>'+ic('<path d="M10 17h4V5H2v12h3"/><path d="M14 8h4l4 4v5h-3"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>',20,'currentColor')+' Livraison</h3><p class="mut" style="margin:0">Frais habituels : '+K.fmt(t.fee)+', compris dans le total. Paiement à la livraison : vous les réglez au livreur. Mobile Money : vous les payez d\'avance avec l\'article. Le montant exact est confirmé sur WhatsApp selon votre adresse.</p></div><p class="sr" id="cl" role="status"></p>'+bar('<button class="go" data-go="checkout">Commander</button>')+'</div>';
 app.innerHTML=h;
 app.onclick=function(e){
 var b=e.target.closest('[data-a]');
@@ -105,8 +105,8 @@ var t=tot(),T=t.sub+t.fee,D=depTot();
 function R(a,b,c){return'<div class="rw'+(c?' b':'')+'"><span>'+a+'</span><span>'+K.fmt(b)+'</span></div>';}
 var h=R('Articles',t.sub)+R('Livraison (confirmée sur WhatsApp)',t.fee);
 if(pay==='mobile_money')h+=R('À payer maintenant',T,1)+R('À payer à la livraison',0);
-else if(D>0)h+=R('À payer maintenant (dépôt)',D,1)+R('Reste à payer à la livraison',T-D);
-else h+=R('À payer maintenant',0,1)+R('À payer à la livraison',T);
+else if(D>0)h+=R('À payer maintenant (dépôt)',D,1)+R('Au livreur (livraison comprise)',T-D);
+else h+=R('À payer maintenant',0,1)+R('Au livreur (livraison comprise)',T);
 return h;
 }
 function PM(v,a,b,c){return'<label class="pm"><input type="radio" name="m" value="'+v+'"'+(c?' checked':'')+'><span><b>'+a+'</b><small>'+b+'</small></span></label>';}
@@ -120,7 +120,7 @@ app.innerHTML='<div class="pg">'+BB('cart')+'<h1 '+H1+'>Livraison et paiement</h
 '<label for="fa">Adresse / Commune (ex : Abobo, Cocody) *</label><input id="fa" name="a" required maxlength="200" autocomplete="street-address">'+
 '<label for="fr">Repère / note pour le livreur (facultatif)</label><input id="fr" name="r" maxlength="80"></div>'+
 '<div class="cd"><h3>Numéro à contacter</h3><input id="fp" name="p" type="tel" inputmode="tel" required maxlength="16" autocomplete="tel" aria-label="Téléphone"><p class="mut" style="margin:6px 0 0">Le livreur appellera ce numéro.</p></div>'+
-'<div class="cd"><h3>Moyen de paiement</h3>'+PM('livraison','Paiement à la livraison','Dépôt de confirmation, le reste au livreur',1)+PM('mobile_money','Mobile Money','Paiement complet, rien à payer à la livraison')+
+'<div class="cd"><h3>Moyen de paiement</h3>'+PM('livraison','Paiement à la livraison','Dépôt de confirmation, puis le reste et la livraison au livreur',1)+PM('mobile_money','Mobile Money','Article et livraison payés d\'avance, rien à payer au livreur')+
 '<div id="op"><p class="mut" style="margin:10px 0 6px">Opérateur Mobile Money (facultatif)</p><div class="ops">'+['Wave','Orange Money','MTN MoMo','Moov Money'].map(OP).join('')+'</div></div></div>'+
 '<div class="cd" id="sm" aria-live="polite"></div>'+
 '<p class="mut" style="margin:0 0 10px">Votre nom, votre téléphone et votre adresse servent uniquement à traiter et livrer votre commande.</p>'+
@@ -168,8 +168,8 @@ var o=K.last;
 if(!o){K.go('home');return;}
 var tx='Total : '+K.fmt(o.total)+'. ';
 if(o.pay==='mobile_money')tx+='Envoyez maintenant votre commande sur WhatsApp : nous vous donnons le numéro pour payer par Mobile Money. Vous ne paierez rien à la livraison.';
-else if(o.dep>0)tx+='Dépôt de confirmation : '+K.fmt(o.dep)+'. Envoyez maintenant votre commande sur WhatsApp : nous vous donnons le numéro pour le dépôt. Vous paierez le reste ('+K.fmt(o.total-o.dep)+') au livreur, à la livraison.';
-else tx+='Envoyez maintenant votre commande sur WhatsApp pour que nous la confirmions avec vous. Vous paierez à la livraison.';
+else if(o.dep>0)tx+='Dépôt de confirmation : '+K.fmt(o.dep)+'. Envoyez maintenant votre commande sur WhatsApp : nous vous donnons le numéro pour le dépôt. Vous paierez le reste, livraison comprise ('+K.fmt(o.total-o.dep)+'), au livreur.';
+else tx+='Envoyez maintenant votre commande sur WhatsApp pour que nous la confirmions avec vous. Vous paierez au livreur, livraison comprise.';
 app.innerHTML='<div class="wrap sec center" style="max-width:480px"><div aria-hidden="true">'+ic('<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',56,'#15803d')+'</div><h1 '+H1+'>Commande enregistrée !</h1><p class="price">Référence : '+K.esc(o.ref)+'</p><p class="mut" style="margin:10px 0 16px">'+tx+'</p><a class="btn wa full" target="_blank" rel="noopener" href="'+K.esc(K.waLink(waText(o)))+'">Envoyer sur WhatsApp'+NEW+'</a><p style="margin-top:14px"><button class="btn alt s" data-go="shop">Continuer mes achats</button></p></div>';
 };
 })();

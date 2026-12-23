@@ -45,7 +45,6 @@ st.textContent=[
 '.bn .hm.on path+path{fill:#fff;stroke:#fff}',
 '.bn .bdg{top:4px;right:calc(50% - 24px)}',
 'body.hasbn{padding-bottom:68px}',
-
 '.ft2{background:#2447e5;color:#fff;text-align:center;padding:28px 18px 22px;font-size:14px}',
 '.ft2 a{color:#fff}',
 '.ft2b b{display:block;font-size:22px;color:#fff}',
@@ -170,7 +169,6 @@ K.renderHd=function(){
 var h=K.$('#hd');
 if(!h)return;
 var n=K.cartCount();
-
 if(!h.firstChild){
 var shop=K.esc(SN()),seen=false;
 try{seen=sessionStorage.getItem('kbz_h')==='1';sessionStorage.setItem('kbz_h','1');}catch(e){}
@@ -178,7 +176,6 @@ h.innerHTML='<header class="hd2"><div class="wrap in"><button class="lgo'+(seen?
 '<div class="hr"><button class="hib" data-search="1" aria-label="Rechercher un article">'+IC.search+'</button>'+
 '<button class="hib cb" data-go="cart" id="hcart">'+IC.cart+'<i class="bdg" id="hbdg" aria-hidden="true"></i></button></div></div></header>';
 }
-
 K.$('#hcart').setAttribute('aria-label','Panier, '+n+' article'+(n>1?'s':''));
 var d=K.$('#hbdg');
 d.textContent=n;
@@ -197,12 +194,10 @@ document.body.appendChild(b);
 var v=K.state.view,n=K.cartCount(),show=v!=='admin'&&v!=='checkout';
 b.style.display=show?'':'none';
 document.body.classList.toggle('hasbn',show);
-
 function it(go,i,lb,on,x){
 var c=(on?'on':'')+(go==='home'?' hm':'');
 return'<button data-go="'+go+'"'+(c?' class="'+c+'"':'')+(on?' aria-current="page"':'')+'>'+i+'<span>'+lb+'</span>'+(x||'')+'</button>';
 }
-
 b.innerHTML=it('home',IC.home,'Accueil',v==='home'||v==='shop')+
 it('cats',IC.grid,'Catégories',v==='cats'||v==='cat')+
 it('cart',IC.cart,'Panier',v==='cart'||v==='checkout',n?'<i class="bdg" aria-hidden="true">'+n+'</i>':'');
@@ -212,7 +207,6 @@ K.renderFt=function(){
 var f=K.$('#ft');
 if(!f)return;
 var shop=K.esc(SN());
-
 f.innerHTML='<footer class="ft2">'+
 '<div class="ft2b"><b>'+shop+'</b><span>'+K.esc(K.cfg.slogan||'')+'</span></div>'+
 '<div class="ft2s">'+
@@ -232,6 +226,21 @@ f.innerHTML='<footer class="ft2">'+
 '<p>© 2026 '+shop+' — '+K.esc(K.cfg.address||'')+'</p></footer>';
 };
 
+/* Article visible correspondant a un identifiant */
+function prod(id){return K.state.products.filter(function(p){return p.id===id&&p.visible;})[0];}
+
+/* Adresse propre a chaque fiche produit : /?p=identifiant */
+function setUrl(v,a){
+if(v==='admin')return;
+var p=v==='product'?prod(a):null;
+var u=location.pathname+(p?'?p='+encodeURIComponent(p.id):'');
+try{history.replaceState(history.state,'',u);}catch(e){}
+var c=K.$('link[rel="canonical"]');
+if(!c){c=document.createElement('link');c.rel='canonical';document.head.appendChild(c);}
+c.href=location.origin+u;
+if(p)document.title=p.name+' | '+SN();
+}
+
 K.go=function(v,a){
 K.state.view=v;
 K.state.arg=a;
@@ -242,6 +251,7 @@ app.innerHTML='';
 try{f(app,a);}
 catch(e){K.fatal('Erreur d\'affichage : '+e.message);}
 document.title=K.titles[v]?K.titles[v]+' | '+SN():K.baseTitle;
+setUrl(v,a);
 K.renderHd();
 window.scrollTo(0,0);
 app.setAttribute('tabindex','-1');
@@ -275,7 +285,10 @@ return;
 }
 K.renderHd();
 K.renderFt();
-K.go(location.hash===SECRET?'admin':'home');
+var id=new URLSearchParams(location.search).get('p');
+if(location.hash===SECRET)K.go('admin');
+else if(id&&prod(id))K.go('product',id);
+else K.go('home');
 window.addEventListener('hashchange',function(){if(location.hash===SECRET)K.go('admin');});
 };
 

@@ -167,6 +167,20 @@ btn.onclick=search;
 if(arg==='auto'&&s.ref&&s.phone)search();
 };
 
+/* Bouton de suivi sur la confirmation */
+var success=K.views.success;
+K.views.success=function(el){
+success.apply(this,arguments);
+var o=K.last,w=K.$('.wa',el);
+if(!o||!o.ref||!w)return;
+try{localStorage.setItem(KEY,JSON.stringify({ref:o.ref,phone:o.phone}));}catch(e){}
+var b=document.createElement('button');
+b.className='kgo';
+b.textContent='Suivre ma commande';
+b.onclick=function(){K.go('track','auto');};
+w.parentNode.insertBefore(b,w.nextSibling);
+};
+
 K.views.about=function(el){
 el.innerHTML='<div class="ks"><button class="kbk" data-go="home">← Retour</button><h1>À propos</h1>'+
 '<p><b>KBZ SHOP</b> · '+SLOGAN+'</p><p>Maillots, vêtements, chaussures et accessoires.</p>'+

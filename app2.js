@@ -1,4 +1,3 @@
-
 (function(){
 'use strict';
 var K=window.K;
@@ -56,14 +55,14 @@ st.textContent=
 document.head.appendChild(st);
 }
 
-/* Lien direct vers un article : adresse du site suivie de #article-identifiant */
+/* Anciens liens #article-identifiant (lus au chargement, avant que l'adresse change) */
+var OLD=/^#article-(.+)$/.exec(location.hash);
 var go1=K.go,first=true;
 K.go=function(v,a){
   go1(v,a);
   if(first){
     first=false;
-    var m=/^#article-(.+)$/.exec(location.hash);
-    if(m&&v==='home')K.go('product',decodeURIComponent(m[1]));
+    if(OLD&&v==='home')K.go('product',decodeURIComponent(OLD[1]));
   }
 };
 window.addEventListener('hashchange',function(){
@@ -102,7 +101,7 @@ K.views.product=function(app,id){
   var S={color:colors.length?(colors.length===1?colors[0]:null):'',
          size:sizes.length?(sizes.length===1?sizes[0]:null):'',qty:1,i:0};
 
-  function link(){return location.origin+location.pathname+'#article-'+p.id;}
+  function link(){return location.origin+location.pathname+'?p='+p.id;}
   function variant(){
     if(S.color===null||S.size===null)return null;
     return vs.filter(function(v){return nv(v.color)===nv(S.color)&&nv(v.size)===nv(S.size);})[0]||null;
@@ -123,7 +122,6 @@ K.views.product=function(app,id){
     var ds=app.querySelector('.kp-ds');
     var more=app.querySelector('.kp-more');
     if(!ds||!more)return;
-
     requestAnimationFrame(function(){
       if(!ds.isConnected)return;
       more.hidden=ds.scrollHeight<=ds.clientHeight+1;
@@ -179,7 +177,6 @@ K.views.product=function(app,id){
     h+='<div class="kp-r2"><a class="kp-wa" target="_blank" rel="noopener" href="'+K.esc(wl)+'">'+IC.wa+'<span>Commander sur WhatsApp<span class="sr"> (s\'ouvre dans WhatsApp)</span></span></a><button class="kp-sh" data-act="share">'+IC.share+'<span>Partager</span></button></div>';
     h+='<p class="kp-pay">'+IC.truck+'<span>Paiement : Mobile Money ou à la livraison</span></p></div></div></div>';
     app.innerHTML=h;
-
     checkDescription();
   }
 

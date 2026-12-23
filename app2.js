@@ -4,6 +4,30 @@ var K=window.K;
 function uniq(a){var r=[];a.forEach(function(x){if(x&&r.indexOf(x)<0)r.push(x);});return r;}
 function nv(x){return x==null?'':x;}
 
+/* Couleurs : ajouter ici les nouvelles nuances (nom sans accent, en minuscules) */
+var COL={
+  'noir':'#111111','noir mat':'#292929','blanc':'#ffffff','blanc casse':'#f5f3e8',
+  'gris':'#8e949e','gris clair':'#cfd3da','gris fonce':'#4b5058','anthracite':'#33373d','gris anthracite':'#33373d','gris souris':'#929292','gris perle':'#d9d9d9','argent':'#c0c4cc',
+  'bleu':'#1e5bd8','bleu ciel':'#87ceeb','bleu clair':'#8ec5ff','bleu fonce':'#12327a','bleu marine':'#0b1f4d','bleu nuit':'#141b41','bleu roi':'#2747c9','bleu royal':'#4169e1','bleu pastel':'#a7c7e7','bleu denim':'#1560bd','bleu jean':'#416b9b','bleu electrique':'#0066ff','bleu petrole':'#005f6a','bleu turquoise':'#30d5c8','turquoise':'#30d5c8','cyan':'#00bcd4',
+  'rouge':'#d92027','rouge vif':'#ff0000','rouge fonce':'#8b0000','bordeaux':'#6d071a','rouge bordeaux':'#6d071a','corail':'#ff6f61','saumon':'#fa8072',
+  'orange':'#f57c00','orange clair':'#ffb347','orange fonce':'#d96200',
+  'jaune':'#ffd600','jaune clair':'#fff4a3','moutarde':'#d4a017','jaune moutarde':'#d4a017','or':'#d4af37','dore':'#d4af37','bronze':'#cd7f32',
+  'vert':'#2e9e44','vert clair':'#90d88f','vert fonce':'#14532d','vert olive':'#708238','olive':'#708238','kaki':'#7c7442','vert kaki':'#7c7442','menthe':'#98e2c6','vert menthe':'#98e2c6','vert emeraude':'#50c878','vert sapin':'#0b6623',
+  'rose':'#f06292','rose clair':'#f8bbd0','rose pale':'#f4c2c2','fuchsia':'#e0218a','rose fuchsia':'#e0218a','magenta':'#ff00ff',
+  'violet':'#7b3fbf','violet clair':'#b19cd9','violet fonce':'#4b0082','mauve':'#b38bc9','lilas':'#c8a2c8','lavande':'#c9c3f0',
+  'marron':'#6f4326','marron clair':'#b87945','marron fonce':'#4b2e19','chocolat':'#4e2a1a','camel':'#c19a6b','taupe':'#8b8589',
+  'beige':'#e0cda9','beige clair':'#eee3cc','creme':'#f7f0d8','ivoire':'#fffbea',
+  'multicolore':'conic-gradient(#d92027,#ffd600,#2e9e44,#1e5bd8,#7b3fbf,#d92027)'
+};
+var ALIAS={'noire':'noir','blanche':'blanc','grise':'gris','bleue':'bleu','verte':'vert','violette':'violet','marine':'bleu marine','brun':'marron','argente':'argent','doree':'dore','kakhi':'kaki'};
+function ck(c){return String(nv(c)).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[-_\s]+/g,' ').trim();}
+function own(o,k){return Object.prototype.hasOwnProperty.call(o,k)?o[k]:'';}
+function paint(c){
+  var k=ck(c);
+  if(/^#([0-9a-f]{3}){1,2}$/.test(k))return k;
+  return own(COL,own(ALIAS,k)||k);
+}
+
 /* Style de la fiche produit (préfixe kp-, n'affecte pas le reste) */
 if(!document.getElementById('kp-css')){
 var st=document.createElement('style');st.id='kp-css';
@@ -35,9 +59,15 @@ st.textContent=
 '.kp-more{display:inline-block;margin:-5px 0 12px;padding:5px 0;border:0;background:#fff;color:#1d4ed8;font-size:14px;font-weight:700;cursor:pointer}'+
 '.kp-more[hidden]{display:none}'+
 '.kp-lb{font-weight:700;margin:14px 0 6px;color:#0b1437}'+
+'.kp-dots{display:flex;flex-wrap:wrap;gap:14px;padding:6px}'+
+'.kp button.kp-dot{-webkit-appearance:none;appearance:none;box-sizing:border-box;flex:none;width:42px;height:42px;min-width:0;min-height:0;padding:0;border-radius:50%;border:1px solid #bcc3d4;cursor:pointer;transition:box-shadow .15s,transform .15s}'+
+'.kp button.kp-dot.on{box-shadow:0 0 0 3px #fff,0 0 0 5px #2447e5}'+
+'.kp button.kp-dot:focus-visible{outline:3px solid #ffc933;outline-offset:7px}'+
+'.kp button.kp-dot:active{transform:scale(.94)}'+
 '.kp-st{display:flex;align-items:center;gap:10px;margin:12px 0;font-weight:700;color:#1a8f1a}'+
 '.kp-st i{width:16px;height:16px;border-radius:50%;background:#2ecc2e;display:inline-block}'+
 '.kp-st.off{color:#c62828}.kp-st.off i{background:#e53935}'+
+'.kp-st.ch{color:#2447e5}.kp-st.ch i{background:#ffc933}'+
 '.kp-q{display:flex;align-items:center;justify-content:space-between;margin:16px 0}'+
 '.kp-q>b{font-size:17px;color:#0b1437}'+
 '.kp-qs{display:flex;align-items:center;gap:12px}'+
@@ -48,6 +78,7 @@ st.textContent=
 '.kp-add svg{width:26px;height:26px}'+
 '.kp-r2{display:flex;gap:12px;margin-top:12px}'+
 '.kp-wa,.kp-sh{flex:1 1 0;min-width:0;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:10px;height:64px;margin:0;padding:6px 10px;border:1px solid #dfe5f3;border-radius:18px;background:#fff;color:#0b1437;font-family:inherit;font-size:16px;font-weight:700;line-height:1.2;text-align:center;text-decoration:none;cursor:pointer;-webkit-appearance:none;appearance:none}'+
+'.kp-wa.kp-no{opacity:.45;cursor:not-allowed}'+
 '.kp-wa svg,.kp-sh svg{width:26px;height:26px;flex:none}'+
 '.kp-pay{display:flex;align-items:center;gap:12px;margin-top:18px;color:#5b657d;font-size:15px}'+
 '.kp-pay svg{width:28px;height:28px;flex:none}'+
@@ -95,7 +126,12 @@ K.views.product=function(app,id){
     return;
   }
   var vs=p.product_variants||[];
-  var colors=uniq(vs.map(function(v){return v.color;}));
+  /* une seule entrée par couleur normalisée */
+  var seen=[],colors=[];
+  vs.forEach(function(v){
+    var k=ck(v.color);
+    if(k&&seen.indexOf(k)<0){seen.push(k);colors.push(v.color);}
+  });
   var sizes=uniq(vs.map(function(v){return v.size;}));
   /* null = choix obligatoire ; '' = pas de couleur/taille sur ce produit */
   var S={color:colors.length?(colors.length===1?colors[0]:null):'',
@@ -104,12 +140,11 @@ K.views.product=function(app,id){
   function link(){return location.origin+location.pathname+'?p='+p.id;}
   function variant(){
     if(S.color===null||S.size===null)return null;
-    return vs.filter(function(v){return nv(v.color)===nv(S.color)&&nv(v.size)===nv(S.size);})[0]||null;
+    var m=vs.filter(function(v){return ck(v.color)===ck(S.color)&&nv(v.size)===nv(S.size);});
+    return m.filter(function(v){return v.stock>0;})[0]||m[0]||null;
   }
-  function avail(c,s){
-    return vs.some(function(v){
-      return(c===null||nv(v.color)===nv(c))&&(s===null||nv(v.size)===nv(s))&&v.stock>0;
-    });
+  function availSize(s){
+    return vs.some(function(v){return nv(v.size)===nv(s)&&v.stock>0;});
   }
   function isNew(){
     if(!p.created_at)return false;
@@ -157,24 +192,29 @@ K.views.product=function(app,id){
     h+='<div class="kp-pr">'+K.fmt(price)+old+'</div>';
     h+='<p class="kp-ds">'+K.esc(p.description)+'</p><button type="button" class="kp-more" data-act="description" aria-expanded="false" hidden>Voir plus</button>';
     if(colors.length){
-      h+='<p class="kp-lb" id="lcol">Couleur'+(S.color?' : <b>'+K.esc(S.color)+'</b>':'')+'</p><div class="opts" role="group" aria-labelledby="lcol">'+colors.map(function(c,i){
-        var off=!avail(c,S.size);
-        return '<button class="opt'+(S.color===c?' on':'')+(off?' off':'')+'" data-act="color" data-i="'+i+'" aria-pressed="'+(S.color===c)+'"'+(off?' disabled':'')+'>'+K.esc(c)+'</button>';
+      /* le nom n'apparaît dans le titre que si la couleur choisie est inconnue */
+      var unk=S.color&&!paint(S.color);
+      h+='<p class="kp-lb" id="lcol">Couleur'+(unk?' : '+K.esc(S.color):'')+'</p><div class="kp-dots" role="group" aria-labelledby="lcol">'+colors.map(function(c,i){
+        var on=S.color!==null&&ck(S.color)===ck(c);
+        var bg=paint(c)||'repeating-linear-gradient(45deg,#f1f3f8 0 5px,#cfd5e3 5px 10px)';
+        return '<button type="button" class="kp-dot'+(on?' on':'')+'" data-act="color" data-i="'+i+'" aria-pressed="'+on+'" aria-label="'+K.esc(c)+'" title="'+K.esc(c)+'" style="background:'+bg+'"></button>';
       }).join('')+'</div>';
     }
     if(sizes.length){
       h+='<p class="kp-lb" id="lsiz">Taille / Pointure</p><div class="opts" role="group" aria-labelledby="lsiz">'+sizes.map(function(s,i){
-        var off=!avail(S.color,s);
+        var off=!availSize(s);
         return '<button class="opt'+(S.size===s?' on':'')+(off?' off':'')+'" data-act="size" data-i="'+i+'" aria-pressed="'+(S.size===s)+'"'+(off?' disabled':'')+'>'+K.esc(s)+'</button>';
       }).join('')+'</div>';
     }
     var none=K.stock(p)<1;
-    var info=v?(v.stock<1?'Épuisé':(v.stock<=3?'Plus que '+v.stock+' en stock':'En stock')):(none?'Épuisé':'En stock');
-    h+='<p class="kp-st'+(info==='Épuisé'?' off':'')+'"><i></i>'+info+'</p>';
+    var choose=none?'':(S.color===null?'Choisissez une couleur':(S.size===null?'Choisissez une taille':''));
+    var blocked=none||(vs.length>0&&!choose&&(!v||v.stock<1));
+    var info=none?'Épuisé':choose||(blocked?'Indisponible dans cette combinaison':(v&&v.stock<=3?'Plus que '+v.stock+' en stock':'En stock'));
+    h+='<p class="kp-st'+(blocked?' off':(choose?' ch':''))+'" role="status"><i></i>'+info+'</p>';
     h+='<div class="kp-q"><b>Quantité</b><div class="kp-qs"><button data-act="minus" aria-label="Diminuer la quantité">−</button><b id="qv" role="status" aria-live="polite">'+S.qty+'</b><button data-act="plus" aria-label="Augmenter la quantité">+</button></div></div>';
-    h+='<button class="kp-add" data-act="add"'+(none?' disabled':'')+'>'+(none?'Article épuisé':IC.cart+'Ajouter au panier')+'</button>';
+    h+='<button class="kp-add" data-act="add"'+(blocked?' disabled':'')+'>'+(none?'Article épuisé':blocked?'Indisponible':IC.cart+'Ajouter au panier')+'</button>';
     var wl=K.waLink('Bonjour '+(K.cfg.shop_name||'KBZ SHOP')+', cet article m\'intéresse : '+p.name+' ('+K.fmt(price)+')'+(S.color?' - '+S.color:'')+(S.size?' - '+S.size:'')+'\n'+link());
-    h+='<div class="kp-r2"><a class="kp-wa" target="_blank" rel="noopener" href="'+K.esc(wl)+'">'+IC.wa+'<span>Commander sur WhatsApp<span class="sr"> (s\'ouvre dans WhatsApp)</span></span></a><button class="kp-sh" data-act="share">'+IC.share+'<span>Partager</span></button></div>';
+    h+='<div class="kp-r2"><a class="kp-wa'+(blocked?' kp-no" aria-disabled="true"':'" target="_blank" rel="noopener" href="'+K.esc(wl)+'"')+'>'+IC.wa+'<span>Commander sur WhatsApp<span class="sr"> (s\'ouvre dans WhatsApp)</span></span></a><button class="kp-sh" data-act="share">'+IC.share+'<span>Partager</span></button></div>';
     h+='<p class="kp-pay">'+IC.truck+'<span>Paiement : Mobile Money ou à la livraison</span></p></div></div></div>';
     app.innerHTML=h;
     checkDescription();
@@ -254,10 +294,7 @@ K.views.product=function(app,id){
       S.i=(S.i+(a==='next'?1:n-1))%n;
     }
     else if(a==='thumb'){S.i=i;}
-    else if(a==='color'){
-      S.color=colors[i];S.i=0;
-      if(sizes.length>1&&S.size!==null&&!avail(S.color,S.size))S.size=null;
-    }
+    else if(a==='color'){S.color=colors[i];S.i=0;}
     else if(a==='size'){S.size=sizes[i];}
     render();
     var nb=app.querySelector('[data-act="'+a+'"]'+(ri!==null?'[data-i="'+ri+'"]':''));

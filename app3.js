@@ -21,13 +21,18 @@ st.textContent=[
 '.sb small{display:block;color:#5b6478;font-size:12px;white-space:nowrap}',
 '.sb b{display:block;font-size:20px;color:#0f172a;white-space:nowrap}',
 '.go{flex:none;background:#2447e5;color:#fff;border:0;border-radius:999px;padding:14px 22px;font-size:16px;font-weight:700;cursor:pointer}',
-'.go:disabled{opacity:.6}'
+'.go:disabled{opacity:.6}',
+'.ev{text-align:center;padding:36px 8px}',
+'.ev svg{display:block;width:180px;height:180px;margin:0 auto 22px}',
+'.ev p{font-size:20px;font-weight:800;color:#0f172a;margin:0 0 20px}',
+'.ev .go{width:100%}'
 ].join('');
 document.head.appendChild(st);
 function BB(t){return'<button class="mut" data-go="'+t+'" style="margin:6px 0 12px"><span aria-hidden="true">←</span> Retour</button>';}
 function tot(){return{sub:K.cartTotal(),fee:parseInt(K.cfg.default_delivery_fee||'0',10)||0};}
 function say(m){var e=K.$('#cl');if(e){e.textContent='';setTimeout(function(){e.textContent=m;},60);}}
 function ic(p,s,c){return'<svg viewBox="0 0 24 24" width="'+s+'" height="'+s+'" fill="none" stroke="'+c+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';}
+var EC='<svg viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="80" fill="#eef2ff"/><path d="M28 44h16l16 64h58" fill="none" stroke="#9aacf3" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M48 56h86l-15 39H58z" fill="#2447e5" stroke="#2447e5" stroke-width="6" stroke-linejoin="round"/><path d="M90 62l3.8 8.3 9 1-6.7 6.1 1.9 8.9-8-4.5-8 4.5 1.9-8.9-6.7-6.1 9-1z" fill="#ffc933"/><circle cx="68" cy="125" r="8" fill="#0f172a"/><circle cx="110" cy="125" r="8" fill="#0f172a"/></svg>';
 function dep(i){
 var p=K.state.products.filter(function(x){return(x.product_variants||[]).some(function(v){return v.id===i.variant_id;});})[0];
 var d=(p&&p.deposit!=null)?p.deposit:Math.min(Math.round(i.price/2),2000);
@@ -67,7 +72,7 @@ function bar(btn){var t=tot();return'<div class="sb"><div><small>Total</small><b
 function drawCart(app,msg,focus){
 app.onclick=null;
 if(!K.cart.length){
-app.innerHTML='<div class="pg">'+BB('home')+'<h1 '+H1+' id="ct" tabindex="-1">Votre panier</h1><div class="cd" style="text-align:center"><p class="mut">Votre panier est vide.</p><p style="margin-top:12px"><button class="go" data-go="shop">Voir le catalogue</button></p></div><p class="sr" id="cl" role="status"></p></div>';
+app.innerHTML='<div class="pg">'+BB('home')+'<h1 '+H1+' id="ct" tabindex="-1">Votre panier</h1><div class="ev">'+EC+'<p>Votre panier est vide</p><button class="go" data-go="shop">Voir le catalogue</button></div><p class="sr" id="cl" role="status"></p></div>';
 }else{
 var t=tot();
 var h='<div class="pg">'+BB('home')+'<h1 '+H1+' id="ct" tabindex="-1">Votre panier</h1><div class="cd">';

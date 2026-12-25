@@ -7,12 +7,12 @@ var SP='M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6
 
 var st=document.createElement('style');
 st.textContent=[
-'.rv{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid #e3e7f0}',
-'.rva{flex:none;width:40px;height:40px;border-radius:50%;background:#2447e5;color:#fff;font-weight:800;line-height:40px;text-align:center;text-transform:uppercase}',
-'.rvt{flex:1;min-width:0}',
-'.rvt p{margin:4px 0;overflow-wrap:anywhere}',
-'.rvb{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:flex-end}',
-'.rvb .rvd{background:#fde3e4;color:#b42318}'
+'body.adm .av-r{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid #e3e7f0}',
+'body.adm .av-a{flex:none;width:40px;height:40px;border-radius:50%;background:#2447e5;color:#fff;font-weight:800;line-height:40px;text-align:center;text-transform:uppercase}',
+'body.adm .av-t{flex:1;min-width:0}',
+'body.adm .av-t p{margin:4px 0;overflow-wrap:anywhere}',
+'body.adm .av-b{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:flex-end}',
+'body.adm .av-b .av-d{background:#fde3e4;color:#b42318}'
 ].join('');
 document.head.appendChild(st);
 
@@ -42,8 +42,8 @@ K.tabs.reviews={label:'Avis',roles:['admin'],order:4,render:async function(el){
   function item(r){
     var id=String(r.id),nm=esc(r.name),a;
     if(armed===id)a='<span class="mut">Supprimer ?</span><button class="btn bad s" data-ok="'+id+'">Oui</button><button class="btn alt s" data-no="1">Non</button>';
-    else a=(r.approved?'<span class="st livree">Approuvé</span>':'<span class="st nouvelle">En attente</span><button class="btn s" data-ap="'+id+'">Approuver</button>')+'<button class="btn s rvd" data-rm="'+id+'" aria-label="Supprimer l\'avis de '+nm+'">Supprimer</button>';
-    return'<div class="rv"><span class="rva" aria-hidden="true">'+esc(String(r.name||'?').charAt(0))+'</span><div class="rvt"><b>'+nm+'</b> '+stars(r.rating)+'<p>'+esc(r.comment)+'</p><div class="mut">'+esc(pn(r.product_id))+' · '+esc(dt(r.created_at))+'</div><div class="rvb">'+a+'</div></div></div>';
+    else a=(r.approved?'<span class="st livree">Approuvé</span>':'<span class="st nouvelle">En attente</span><button class="btn s" data-ap="'+id+'">Approuver</button>')+'<button class="btn s av-d" data-rm="'+id+'" aria-label="Supprimer l\'avis de '+nm+'">Supprimer</button>';
+    return'<div class="av-r"><span class="av-a" aria-hidden="true">'+esc(String(r.name||'?').charAt(0))+'</span><div class="av-t"><b>'+nm+'</b> '+stars(r.rating)+'<p>'+esc(r.comment)+'</p><div class="mut">'+esc(pn(r.product_id))+' · '+esc(dt(r.created_at))+'</div><div class="av-b">'+a+'</div></div></div>';
   }
   function draw(){
     var wait=rows.filter(function(r){return!r.approved;}),ok=rows.filter(function(r){return r.approved;});

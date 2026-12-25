@@ -9,7 +9,7 @@ function nz(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0
 function saved(){
   try{return JSON.parse(K.cfg[KEY]||'{}')||{};}catch(e){return{};}
 }
-/* Trie chaque categorie a ses propres emplacements, sans toucher aux autres */
+/* Trie chaque categorie a ses propres emplacements ; les nouveaux produits passent devant */
 function apply(){
   var o=saved(),P=K.state.products,g={};
   P.forEach(function(p,i){
@@ -18,7 +18,7 @@ function apply(){
   });
   Object.keys(g).forEach(function(c){
     var slots=g[c].map(function(x){return x.i;});
-    function rank(x){var r=o[c].indexOf(x.p.id);return r<0?1e9-x.i:r;}
+    function rank(x){var r=o[c].indexOf(x.p.id);return r<0?x.i-1e9:r;}
     g[c].sort(function(a,b){return rank(a)-rank(b);})
       .forEach(function(x,n){P[slots[n]]=x.p;});
   });

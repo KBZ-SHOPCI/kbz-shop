@@ -2,9 +2,10 @@
 'use strict';
 var K=window.K;
 if(!K)return;
-var esc=K.esc,KEY='product_order';
+var esc=K.esc,KEY='product_order',query='';
 
 function cat(p){return p.category||'Autres';}
+function nz(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
 function saved(){
   try{return JSON.parse(K.cfg[KEY]||'{}')||{};}catch(e){return{};}
 }
@@ -138,11 +139,43 @@ function open(tab){
   draw();
 }
 
+/* Recherche par nom ou categorie, sans nouvelle requete */
+function search(el){
+  var add=el.querySelector('[data-new]');
+  if(!add)return;
+  var q=document.createElement('input');
+  q.type='search';
+  q.placeholder='Rechercher un produit...';
+  q.setAttribute('aria-label','Rechercher un produit');
+  q.style.marginTop='10px';
+  q.value=query;
+  var none=document.createElement('p');
+  none.className='mut center';
+  none.textContent='Aucun produit trouvé.';
+  el.insertBefore(q,add.nextSibling);
+  el.appendChild(none);
+  function filter(){
+    query=q.value;
+    var s=nz(query).trim(),found=0;
+    K.$$('[data-p]',el).forEach(function(row){
+      var t=row.querySelector('.t');
+      var txt=nz(t.querySelector('b').textContent+' '+t.querySelector('.mut').textContent.split('·')[0]);
+      var ok=!s||txt.indexOf(s)>=0;
+      row.style.display=ok?'':'none';
+      if(ok)found++;
+    });
+    none.style.display=s&&!found?'':'none';
+  }
+  q.oninput=filter;
+  filter();
+}
+
 var tabP=K.tabs&&K.tabs.products;
 if(tabP){
   var render0=tabP.render;
   tabP.render=function(el){
     render0(el);
+    search(el);
     if(K.state.staff.role!=='admin')return;
     var b=document.createElement('button');
     b.className='btn alt full';

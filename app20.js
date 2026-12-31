@@ -5,6 +5,7 @@ if(!K)return;
 var esc=K.esc;
 var st=document.createElement('style');
 st.textContent=[
+'#app:focus,#app:focus-visible{outline:none}',
 '.kt{display:grid;grid-template-columns:1fr 1fr;margin:8px 12px 12px;padding:6px 0;border-radius:14px;background:#eef3ff;border:1px solid #dfe7fd}',
 '.kt div{display:flex;align-items:center;gap:8px;padding:6px 8px;min-width:0;font:700 12px/1.25 system-ui;color:#0f172a}',
 '.kt div:nth-child(even){border-left:1px solid #cbd8fb}',
